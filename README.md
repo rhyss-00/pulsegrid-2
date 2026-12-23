@@ -49,3 +49,23 @@ Writes use an immediate transaction to serialize the duplicate check and insert.
 Version 1 rejects incompatible layouts and extra objects. This is compatibility checking, not tamper detection. There is no authentication, encryption, audit trail, backup, API, live resource feed or connection to the legacy interface. Use fictional data only; never rely on these results for an emergency. A two-connection duplicate test is not a general concurrency or load guarantee.
 
 Local verification on 23 Dec 2026: `python3 -m unittest discover -v` passed 21 tests, including persistence, duplicate/conflict handling, an as-of ranking example, two concurrent duplicate writers and schema rejection. This is not a performance benchmark. The public snapshot may lag behind local work.
+
+## Local simulation CLI
+
+`simulation.py` connects the incident store to resource ranking for fictional scenarios. It is not a live emergency service and does not contact any hospital, blood bank or responder. Never enter real incident or patient data or use its output for an emergency.
+
+From the project folder, run `python3 simulation.py --help`. On a fresh pair of databases, this example creates incident ID 1; if the incident database already exists, use the ID returned by `report` instead:
+
+```sh
+python3 simulation.py --at 2026-01-01T00:00:00+00:00 report resource high 0 0
+python3 simulation.py --at 2026-01-01T00:00:00+00:00 observe North 0.03 0 beds 4
+python3 simulation.py --at 2026-01-01T00:30:00+00:00 rank 1 beds --max-age-minutes 60
+python3 simulation.py --at 2026-01-01T00:40:00+00:00 resolve 1
+python3 simulation.py list --status resolved
+```
+
+Success is JSON with `simulation_only: true`. `--at` defaults to the current UTC time; an explicit value must include a timezone. Global options precede the command. Defaults are `simulation-incidents.sqlite3` and `simulation-resources.sqlite3` in the working directory; use `--incidents PATH --resources PATH` before the command to select separate files. They are plaintext and lack authentication, encryption, backups and an audit trail. Use fictional data only.
+
+Ranking uses the incident coordinates and the latest eligible snapshot as of `--at`, excluding stale or depleted observations. Distance is straight-line, not travel time or routing. Incident listing shows current state, not historical state; ranking accepts only currently reported incidents and refuses a time before the report. The stores are separate and there is no atomic cross-store snapshot or dispatch. Concurrent changes can affect results. This is a small local experiment, not production software.
+
+Local verification on 23 Dec 2026: `python3 -m unittest discover -v` passed 23 tests, including two subprocess CLI scenarios. This test run is not a performance benchmark. CI results for this local increment are not yet verified.
