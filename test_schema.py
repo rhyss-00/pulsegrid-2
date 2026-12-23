@@ -41,7 +41,7 @@ class SchemaTests(unittest.TestCase):
     def test_extra_object_is_rejected(self):
         db = sqlite3.connect(self.path)
         db.execute(SCHEMA)
-        db.execute("CREATE INDEX extra_index ON incidents(status)")
+        db.execute("CREATE INDEX sqliteX_index ON incidents(status)")
         db.execute("PRAGMA user_version=1")
         db.commit()
         db.close()

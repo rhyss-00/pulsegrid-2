@@ -13,6 +13,6 @@ SCHEMA = """CREATE TABLE incidents (
                 )"""
 
 def verify_schema(db):
-    rows = db.execute("SELECT type, name, sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type, name").fetchall()
+    rows = db.execute("SELECT type, name, sql FROM sqlite_master WHERE name NOT GLOB 'sqlite_*' ORDER BY type, name").fetchall()
     if len(rows) != 1 or tuple(rows[0]) != ("table", "incidents", SCHEMA):
         raise ValueError("unknown version-1 schema")

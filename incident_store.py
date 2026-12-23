@@ -20,7 +20,7 @@ class IncidentStore:
         try:
             self.db.execute("BEGIN IMMEDIATE")
             version = self.db.execute("PRAGMA user_version").fetchone()[0]
-            objects = self.db.execute("SELECT name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%'").fetchall()
+            objects = self.db.execute("SELECT name FROM sqlite_master WHERE name NOT GLOB 'sqlite_*'").fetchall()
             if version == 0 and not objects:
                 self.db.execute(SCHEMA)
                 self.db.execute("PRAGMA user_version = 1")
