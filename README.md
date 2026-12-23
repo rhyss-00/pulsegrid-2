@@ -69,3 +69,9 @@ Success is JSON with `simulation_only: true`. `--at` defaults to the current UTC
 Ranking uses the incident coordinates and the latest eligible snapshot as of `--at`, excluding stale or depleted observations. Distance is straight-line, not travel time or routing. Incident listing shows current state, not historical state; ranking accepts only currently reported incidents and refuses a time before the report. The stores are separate and there is no atomic cross-store snapshot or dispatch. Concurrent changes can affect results. This is a small local experiment, not production software.
 
 Local verification on 23 Dec 2026: `python3 -m unittest discover -v` passed 23 tests, including two subprocess CLI scenarios. This test run is not a performance benchmark. CI results for this local increment are not yet verified.
+
+## One-command fictional walkthrough
+
+From this folder, run `python3 walkthrough.py`. It creates temporary databases, reports a fictional incident, records two fictional bed observations, ranks them by straight-line distance, resolves the incident, and removes the temporary data on normal exit. It needs only Python 3 and the standard library. It does not contact services or dispatch help.
+
+This is a local simulation, not an emergency response system. The interactive CLI in `simulation.py` supports your own fictional scenarios; see the example above. On 23 Dec 2026, `python3 -m unittest discover -v` passed 24 tests locally, including the walkthrough from another working directory. Runtime is not a benchmark; GitHub Actions results may differ.
